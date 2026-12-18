@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import sys
+from cryptography.hazmat.backends import default_backend
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 import update_version_manifest as upstream
@@ -10,7 +11,9 @@ import update_version_manifest as upstream
 work, expected_public_key, version = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 feed = Path("arch-upgrade-lab/feed")
 assert upstream.DOWNLOAD_BASE == "https://localhost:8443/"
-signer = serialization.load_pem_private_key((work / "fixture.pem").read_bytes(), password=None)
+signer = serialization.load_pem_private_key(
+    (work / "fixture.pem").read_bytes(), password=None, backend=default_backend()
+)
 if not isinstance(signer, Ed25519PrivateKey):
     raise SystemExit("Expected a disposable Ed25519 key")
 public = signer.public_key()
